@@ -1,2 +1,2 @@
-# pixelbound-platformer
-A 2D platformer developed with Python and Pygame, exploring game physics, player movement, animation, level design and interactive environments.
+# Shinobi Rush
+SHINOBI RUSH is a 2D platformer game developed using Python and Pygame. The project focuses on learning and implementing core game development concepts, including player physics, movement mechanics, collision detection, sprite animation, and level design.
