@@ -15,3 +15,26 @@ def load_images(path):
     for img_name in sorted(os.listdir(BASE_IMG_PATH+path)): #Dynamically loading all images within one path like all tiles at once for ease. Sorted is because im not sure how this works in other OS like Linux!
         images.append(load_image(path+'/'+img_name))
     return images
+
+
+
+
+class Animation:
+    def __init__(self,images,img_dur=5,loop=True):
+        self.images = images
+        self.loop = loop
+        self.img_duration = img_dur
+        self.done = False
+        self.frame = 0
+
+    def copy(self):
+        return Animation(self.images,self.img_duration,self.loop)
+
+    def update(self):
+        if self.loop:
+            self.frame = (self.frame+1)%(self.img_duration*len(self.images)) #Force it to loop around because we don't want an IndexError!
+        else:
+            self.frame = min(self.frame+1,self.img_duration*len(self.images)-1)
+
+    def img(self):
+        return self.images[int(self.frame/self.img_duration)]

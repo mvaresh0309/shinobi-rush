@@ -11,7 +11,7 @@ class Tilemap:
         self.game = game
         self.tile_size = tile_size
         self.tilemap = {} #Going to map each tile with its location. Hence a dictionary xD 
-        self.offgrid_tiles = [] #Will take care later!
+        self.offgrid_tiles = []
 
         for i in range(10):
             self.tilemap[str(3+i)+';10'] = {'type':'grass','variant':1,'position':(3+i,10)}
@@ -25,7 +25,7 @@ class Tilemap:
             check_loc = str(tile_location[0]+offset[0]) + ';' + str(tile_location[1]+offset[1])
             if check_loc in self.tilemap:
                 tiles.append(self.tilemap[check_loc])
-        return tiles #Finally will return all the tiles around thaat argument location.
+        return tiles 
 
 
     def physics_rects_near(self,pos): #Filter the nearby tiles for things that have physics enabled and check for collision! Convert it all into pygame.rect
@@ -39,10 +39,15 @@ class Tilemap:
     def render(self,surface,offset = (0,0)):
         for tile in self.offgrid_tiles:
             surface.blit(self.game.assets[tile['type']][tile['variant']],(tile['position'][0]-offset[0],tile['position'][1]-offset[1])) #-ve because if u move camera right, everthing moves left!
-        for location in self.tilemap:
-            tile = self.tilemap[location]
-            surface.blit(self.game.assets[tile['type']][tile['variant']],
-                (tile['position'][0]*self.tile_size-offset[0],
-                tile['position'][1]*self.tile_size-offset[1])
-            )
+
+
+        for x in range(offset[0]//self.tile_size,(offset[0]+surface.get_width())//self.tile_size+1): #A Better way to render the tiles based on the camera movements. Just optimization(in general)!
+            for y in range(offset[1]//self.tile_size,(offset[1]+surface.get_height())//self.tile_size+1):
+                loc = str(x)+';'+str(y)
+                if loc in self.tilemap:
+                    tile = self.tilemap[loc]
+                    surface.blit(self.game.assets[tile['type']][tile['variant']],
+                                    (tile['position'][0]*self.tile_size-offset[0],
+                                    tile['position'][1]*self.tile_size-offset[1])
+                                )
 
