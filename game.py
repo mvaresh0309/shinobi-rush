@@ -3,6 +3,7 @@ import sys
 from scripts.entities import PhysicsEntity
 from scripts.utility import load_image,load_images
 from scripts.tiles import Tilemap
+from scripts.clouds import Clouds
 
 
 # Both WASD and Arrows Work in this Game. My suggestion is, once you start playing, PLEASE stick to any one and then move ahead! If you jumble between the layouts in between, it might not work.
@@ -23,21 +24,39 @@ class Game:
             'decor': load_images('tiles/decor'),
             'grass': load_images('tiles/grass'),
             'large_decor': load_images('tiles/large_decor'),
-            'stone':load_images('tiles/stone')
+            'stone':load_images('tiles/stone'),
+            'background':load_image('background.png'),
+            'clouds': load_images('clouds')
 
         }
+        self.clouds = Clouds(self.assets['clouds'],count=16)
         self.player = PhysicsEntity(self,'player',(50,50),(8,15))
 
         self.tilemap = Tilemap(self,tile_size=16)
 
+        self.camera = [0,0]
+
     def run(self):
         while True:
-            self.display.fill((15,220,250))
+            self.display.blit(self.assets['background'],(0,0))
 
-            self.tilemap.render(self.display)
 
             self.player.update(self.tilemap,(self.movement[1]-self.movement[0],0))
-            self.player.render(self.display)
+
+            player_center = self.player.rect().center
+            self.camera[0] = player_center[0] - self.display.get_width()//2
+            self.camera[1] = player_center[1] - self.display.get_height()//2
+            render_scroll = (self.camera[0],self.camera[1])
+
+
+            self.clouds.update()
+            self.clouds.render(self.display,offset = render_scroll)
+
+
+
+            self.tilemap.render(self.display,offset = render_scroll)
+
+            self.player.render(self.display,offset = render_scroll)
 
 
             for event in pygame.event.get():

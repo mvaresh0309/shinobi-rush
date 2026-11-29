@@ -52,5 +52,5 @@ class PhysicsEntity:
             self.velocity[1] = 0 #If it falls off the tiles, make it go slowly accelrate!
        
 
-    def render(self,surface):
-        surface.blit(self.game.assets['player'],self.pos) #We will fill this out later. As of rn just placeholder some stuff is there!
+    def render(self,surface,offset = (0,0)):
+        surface.blit(self.game.assets['player'],(self.pos[0]-offset[0],self.pos[1]-offset[1])) #We will fill this out later. As of rn just placeholder some stuff is there!

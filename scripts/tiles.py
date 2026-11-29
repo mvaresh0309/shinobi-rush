@@ -36,13 +36,13 @@ class Tilemap:
         return rects
 
 
-    def render(self,surface):
+    def render(self,surface,offset = (0,0)):
         for tile in self.offgrid_tiles:
-            surface.blit(self.game.assets[tile['type']][tile['variant']],tile['position'])
+            surface.blit(self.game.assets[tile['type']][tile['variant']],(tile['position'][0]-offset[0],tile['position'][1]-offset[1])) #-ve because if u move camera right, everthing moves left!
         for location in self.tilemap:
             tile = self.tilemap[location]
             surface.blit(self.game.assets[tile['type']][tile['variant']],
-                (tile['position'][0]*self.tile_size,
-                tile['position'][1]*self.tile_size)
+                (tile['position'][0]*self.tile_size-offset[0],
+                tile['position'][1]*self.tile_size-offset[1])
             )
 
