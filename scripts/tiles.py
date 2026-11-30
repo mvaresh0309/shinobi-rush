@@ -1,4 +1,21 @@
 import pygame
+import json
+
+
+AUTOTILE_MAP = {
+    tuple(sorted([(1,0),(0,1)])):0,
+    tuple(sorted([(1,0),(0,1),(-1,0)])):1,
+    tuple(sorted([(-1,0),(0,1)])):2,
+    tuple(sorted([(-1,0),(0,-1),(0,1)])):3,
+    tuple(sorted([(-1,0),(0,-1)])):4,
+    tuple(sorted([(-1,0),(0,-1),(1,0)])):5,
+    tuple(sorted([(1,0),(0,-1)])):6,
+    tuple(sorted([(1, 0), (0, -1), (0, 1)])): 7,
+    tuple(sorted([(1,0),(-1,0),(0,1),(0,-1)])):8
+
+
+
+}
 
 NEIGHBOUR_OFFSETS = [(-1,0),(-1,-1),(0,-1),(1,-1),(1,0),(0,0),(-1,1),(0,1),(1,1)] #All the permutations of -1 to 1 
 #We just kind of want the tiles nearby the player entity and then check for collisions from there. We know the player's position and we can look up the
@@ -6,16 +23,14 @@ NEIGHBOUR_OFFSETS = [(-1,0),(-1,-1),(0,-1),(1,-1),(1,0),(0,0),(-1,1),(0,1),(1,1)
 
 PHYSICS_EN_TILES = {'grass','stone'}
 
+AUTOTILE_TYPES = {'grass','stone'}
+
 class Tilemap:
     def __init__(self,game,tile_size = 16):
         self.game = game
         self.tile_size = tile_size
         self.tilemap = {} #Going to map each tile with its location. Hence a dictionary xD 
         self.offgrid_tiles = []
-
-        for i in range(10):
-            self.tilemap[str(3+i)+';10'] = {'type':'grass','variant':1,'position':(3+i,10)}
-            self.tilemap['10;'+str(i+5)] = {'type':'stone','variant':1,'position':(10,i+5)}
 
     #Found this collision tactic in an example code!
     def tiles_around(self,position): #Handling Collisions Efficiently is the purpose of this function kind of
@@ -28,12 +43,43 @@ class Tilemap:
         return tiles 
 
 
+
+    def save(self,path):
+        f = open(path,'w')
+        json.dump({'tilemap':self.tilemap,'tile_size':self.tile_size,'offgrid':self.offgrid_tiles},f)
+        f.close()
+
+    def load(self,path):
+        f = open(path,'r')
+        map_data = json.load(f)
+        self.tilemap = map_data['tilemap']
+        self.tile_size= map_data['tile_size']
+        self.offgrid_tiles = map_data['offgrid']
+
+
+
+
+
     def physics_rects_near(self,pos): #Filter the nearby tiles for things that have physics enabled and check for collision! Convert it all into pygame.rect
         rects = []
         for tile in self.tiles_around(pos):
             if tile['type'] in PHYSICS_EN_TILES:
                 rects.append(pygame.Rect(tile['position'][0]*self.tile_size,tile['position'][1]*self.tile_size,self.tile_size,self.tile_size))
         return rects
+
+    def autotile(self):
+        for loc in self.tilemap:
+            tile = self.tilemap[loc]
+            neighbours = set()
+            for shift in [(1,0),(-1,0),(0,-1),(0,1)]:
+                check_loc = str(tile['position'][0]+shift[0]) + ';' + str(tile['position'][1]+shift[1])
+                if check_loc in self.tilemap:
+                    if self.tilemap[check_loc]['type'] == tile['type']:
+                        neighbours.add(shift)
+            neighbours = tuple(sorted(neighbours))
+            if (tile['type'] in AUTOTILE_TYPES) and (neighbours in AUTOTILE_MAP):
+                tile['variant'] = AUTOTILE_MAP[neighbours]
+                    
 
 
     def render(self,surface,offset = (0,0)):
