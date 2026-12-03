@@ -51,6 +51,7 @@ class Game:
             self.leaf_spawners.append(pygame.Rect(4+tree['position'][0],4+tree['position'][1],23,13))
 
         self.particles = []
+        self.next_leaf_spawn_time = 0
 
         self.camera = [0,0]
 
@@ -67,10 +68,23 @@ class Game:
             render_scroll = (self.camera[0],self.camera[1])
 
 
+
+            nearby_trees = []
+
             for rect in self.leaf_spawners:
-                if random.random() * 49999 < rect.width * rect.height:
-                    pos = (rect.x + random.random()*rect.width,rect.y+random.random()*rect.height)
-                    self.particles.append(Particle(self,'leaf',pos,velocity=[-0.1,0.3],frame=random.randint(0,20)))
+                distance = math.hypot(player_center[0]-rect.centerx,player_center[1]-rect.centery)
+                if distance<26:
+                    nearby_trees.append((distance,rect))
+            current_time = pygame.time.get_ticks()
+
+            if nearby_trees and current_time>=self.next_leaf_spawn_time:
+                _, rect = min(nearby_trees,key=lambda tree:tree[0])
+                pos = (rect.x + random.random()*rect.width,rect.y+random.random()*rect.height)
+                leaf = Particle(self,'leaf',pos,velocity=[-0.1,0.3],frame=random.randint(0,20))
+                leaf.leaf_dirn = random.choice((-1,1))
+                self.particles.append(leaf)
+                self.next_leaf_spawn_time = current_time + random.randint(1800,2600)
+                    
 
             self.clouds.update()
             self.clouds.render(self.display,offset = render_scroll)
@@ -81,11 +95,12 @@ class Game:
 
             self.player.render(self.display,offset = render_scroll)
 
+
             for particle in self.particles.copy():
                 kill = particle.update()
                 particle.render(self.display,offset = render_scroll)
                 if particle.type == 'leaf':
-                    particle.pos[0] += math.sin(particle.animation.frame*0.035)*0.3
+                    particle.pos[0] += math.sin(particle.animation.frame*0.035)*0.3*particle.leaf_dirn
                 if kill:
                     self.particles.remove(particle)
 
