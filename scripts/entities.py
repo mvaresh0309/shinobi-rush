@@ -115,6 +115,16 @@ class Player(PhysicsEntity):
                 self.set_action('run')
             else:
                 self.set_action('idle')
+
+        #Particles Animation for Dashing
+        if abs(self.dashing)  in {60,50}:
+            for i in range(20):
+                angle = random.random()*math.pi*2
+                speed = random.random()*0.5+0.5 #0.5 to 1 capping
+                pvelocity = [math.cos(angle)*speed,math.sin(angle)*speed] #It isnt recommended to use like random numbers of pvx and pvy as the distribution and scaling is bit of an issue there because you will get into errors
+                # while you perform diagonal motion kind of
+                self.game.particles.append(Particle(self.game,'particle',self.rect().center,velocity = pvelocity,frame = random.randint(0,7)))
+        
         #Dash Attack kind of mechanism
         if self.dashing>0:
             self.dashing = max(0,self.dashing-1)
@@ -127,14 +137,6 @@ class Player(PhysicsEntity):
             pvelocity = [abs(self.dashing)/self.dashing*random.random()*3,0]
             self.game.particles.append(Particle(self.game,'particle',self.rect().center,velocity = pvelocity,frame = random.randint(0,7)))
 
-        #Particles Animation for Dashing
-        if abs(self.dashing)  in {60,50}:
-            for i in range(20):
-                angle = random.random()*math.pi*2
-                speed = random.random()*0.5+0.5 #0.5 to 1 capping
-                pvelocity = [math.cos(angle)*speed,math.sin(angle)*speed] #It isnt recommended to use like random numbers of pvx and pvy as the distribution and scaling is bit of an issue there because you will get into errors
-                # while you perform diagonal motion kind of
-                self.game.particles.append(Particle(self.game,'particle',self.rect().center,velocity = pvelocity,frame = random.randint(0,7)))
         
         if self.velocity[0]>0:
             self.velocity[0] = max(self.velocity[0]-0.1,0)
