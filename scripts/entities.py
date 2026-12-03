@@ -1,5 +1,7 @@
 import pygame
-
+import math
+import random
+from scripts.particle import Particle
 class PhysicsEntity:
     def __init__(self,game,ent_type,pos,size):
         self.game = game
@@ -122,12 +124,27 @@ class Player(PhysicsEntity):
             self.velocity[0] = abs(self.dashing)/self.dashing * 8
             if abs(self.dashing) == 51: #After the first 10 frames, reduce the velocity significantly
                 self.velocity[0]*=0.1 #Basically acts as a cooldown for our dash attack
+            pvelocity = [abs(self.dashing)/self.dashing*random.random()*3,0]
+            self.game.particles.append(Particle(self.game,'particle',self.rect().center,velocity = pvelocity,frame = random.randint(0,7)))
+
+        #Particles Animation for Dashing
+        if abs(self.dashing)  in {60,50}:
+            for i in range(20):
+                angle = random.random()*math.pi*2
+                speed = random.random()*0.5+0.5 #0.5 to 1 capping
+                pvelocity = [math.cos(angle)*speed,math.sin(angle)*speed] #It isnt recommended to use like random numbers of pvx and pvy as the distribution and scaling is bit of an issue there because you will get into errors
+                # while you perform diagonal motion kind of
+                self.game.particles.append(Particle(self.game,'particle',self.rect().center,velocity = pvelocity,frame = random.randint(0,7)))
         
         if self.velocity[0]>0:
             self.velocity[0] = max(self.velocity[0]-0.1,0)
         else:
             self.velocity[0] = min(self.velocity[0]+0.1,0)
 
+
+    def render(self,surf,offset = (0,0)):
+        if abs(self.dashing)<=50:
+            super().render(surf,offset = offset)
 
 
     def jump(self):
