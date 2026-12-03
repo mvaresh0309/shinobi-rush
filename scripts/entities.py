@@ -85,6 +85,7 @@ class Player(PhysicsEntity):
         self.air_time = 0
         self.jumps = 4
         self.wall_slide = False
+        self.dashing = 0
 
     def update(self,tilemap,movement=(0,0)):
         super().update(tilemap,movement = movement)
@@ -94,6 +95,8 @@ class Player(PhysicsEntity):
         if self.collisions['down']:
             self.air_time=0
             self.jumps = 4
+
+        #Wall Sliding Physics
         self.wall_slide = False
         if(self.collisions['right'] or self.collisions['left']) and self.air_time>4:
             self.wall_slide = True
@@ -110,10 +113,22 @@ class Player(PhysicsEntity):
                 self.set_action('run')
             else:
                 self.set_action('idle')
+        #Dash Attack kind of mechanism
+        if self.dashing>0:
+            self.dashing = max(0,self.dashing-1)
+        if self.dashing<0:
+            self.dashing = min(0,self.dashing+1)
+        if abs(self.dashing)>50:
+            self.velocity[0] = abs(self.dashing)/self.dashing * 8
+            if abs(self.dashing) == 51: #After the first 10 frames, reduce the velocity significantly
+                self.velocity[0]*=0.1 #Basically acts as a cooldown for our dash attack
+        
         if self.velocity[0]>0:
             self.velocity[0] = max(self.velocity[0]-0.1,0)
         else:
             self.velocity[0] = min(self.velocity[0]+0.1,0)
+
+
 
     def jump(self):
         if self.wall_slide:
@@ -134,4 +149,12 @@ class Player(PhysicsEntity):
             self.velocity[1] = -3
             self.jumps-=1
             self.air_time = 5
-            return True    
+            return True
+
+
+    def dash(self):
+        if not self.dashing:
+            if self.flip:
+                self.dashing = -60
+            else:
+                self.dashing = 60
