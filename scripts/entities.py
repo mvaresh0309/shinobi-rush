@@ -187,13 +187,40 @@ class Enemy(PhysicsEntity):
         self.walking = 0
 
     def update(self,tilemap,movement = (0,0)):
+        movement = (0,0)
+        if self.collisions['right']:
+            self.flip = True
+        elif self.collisions['left']:
+            self.flip = False
         if self.walking:
-            if tilemap.tile_check((self.rect().centerx + (-7 if self.flip else 7),self.pos[1]+23)):
-                movement = (movement[0]-0.5 if self.flip else 0.5,movement[1])
+            direction = -1 if self.flip else 1
+
+            #Checking for ground immediately ahead of the enemy
+            front_x = self.rect().centerx + direction*(self.size[0]//2 + 1)
+            ground_y = self.rect().bottom + 1
+            if tilemap.tile_check((front_x,ground_y)):
+                movement = (direction*0.5,0)
             else:
+                #No ground ahead,turn around
                 self.flip = not self.flip
-            self.walking = max(0,self.walking - 1)
+            self.walking = max(0,self.walking-1)
         elif random.random()<0.01:
             self.walking = random.randint(30,120)
+
+        #Switch between idle and running animations as well
+        if movement[0]!=0:
+            self.set_action('run')
+        else:
+            self.set_action('idle')
+
         super().update(tilemap,movement=movement)
+        # if self.walking:
+        #     if tilemap.tile_check((self.rect().centerx + (-7 if self.flip else 7),self.pos[1]+23)):
+        #         movement = (movement[0]-0.5 if self.flip else 0.5,movement[1])
+        #     else:
+        #         self.flip = not self.flip
+        #     self.walking = max(0,self.walking - 1)
+        # elif random.random()<0.01:
+        #     self.walking = random.randint(30,120)
+        # super().update(tilemap,movement=movement)
 
