@@ -53,7 +53,7 @@ class Game:
             self.leaf_spawners.append(pygame.Rect(4+tree['position'][0],4+tree['position'][1],23,13))
 
         self.particles = []
-        self.next_leaf_spawn_time = 0
+        self.tree_triggered_this_dash = False
 
         self.camera = [0,0]
 
@@ -71,21 +71,29 @@ class Game:
 
 
 
-            nearby_trees = []
 
-            for rect in self.leaf_spawners:
-                distance = math.hypot(player_center[0]-rect.centerx,player_center[1]-rect.centery)
-                if distance<26:
-                    nearby_trees.append((distance,rect))
-            current_time = pygame.time.get_ticks()
+            is_dashing = abs(self.player.dashing)>50
 
-            if nearby_trees and current_time>=self.next_leaf_spawn_time:
-                _, rect = min(nearby_trees,key=lambda tree:tree[0])
-                pos = (rect.x + random.random()*rect.width,rect.y+random.random()*rect.height)
-                leaf = Particle(self,'leaf',pos,velocity=[-0.1,0.3],frame=random.randint(0,20))
-                leaf.leaf_dirn = random.choice((-1,1))
-                self.particles.append(leaf)
-                self.next_leaf_spawn_time = current_time + random.randint(1800,2600)
+            if not is_dashing:
+                self.tree_triggered_this_dash = False
+            else:
+                nearby_trees = []
+                for rect in self.leaf_spawners:
+                    distance = math.hypot(player_center[0]-rect.centerx,player_center[1]-rect.centery)
+                    if distance<26:
+                        nearby_trees.append((distance,rect))
+                #Trigger the effect only ONCE per dash
+                if nearby_trees and not self.tree_triggered_this_dash:
+                    #select the closest tree
+                    _, rect = min(nearby_trees, key= lambda tree: tree[0])
+                    self.tree_triggered_this_dash = True
+
+                    #Spawn a small burst of leaves
+                    for _ in range(random.randint(2,4)):
+                        pos = (rect.x+random.random()*rect.width,rect.y + random.random()*rect.height)
+                        leaf = Particle(self,'leaf',pos,velocity=[-0.1,0.3],frame = random.randint(0,20))
+                        leaf.leaf_dirn = random.choice((-1,0,1))
+                        self.particles.append(leaf)
                     
 
             self.clouds.update()
