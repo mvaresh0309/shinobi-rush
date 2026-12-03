@@ -24,7 +24,8 @@ class Editor:
             'decor': load_images('tiles/decor'),
             'grass': load_images('tiles/grass'),
             'large_decor': load_images('tiles/large_decor'),
-            'stone':load_images('tiles/stone')
+            'stone':load_images('tiles/stone'),
+            'spawners':load_images('tiles/spawners'),
         }
 
 

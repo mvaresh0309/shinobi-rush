@@ -40,7 +40,7 @@ class Tilemap:
                 matches.append(tile.copy())
                 if not keep:
                     self.offgrid_tiles.remove(tile)
-        for loc in self.tilemap:
+        for loc in list(self.tilemap): #changed to list() because I got some error saying dictionary size changed during iteration coz of that del att he end of this loop.
             tile = self.tilemap[loc]
             if(tile['type'],tile['variant']) in id_pairs:
                 matches.append(tile.copy())
