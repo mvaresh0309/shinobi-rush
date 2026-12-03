@@ -69,10 +69,19 @@ class PhysicsEntity:
 
         self.last_movement = movement
 
-        self.velocity[1] = min(5,self.velocity[1]+0.1) #Basically does self.velocity[1]+=0.1 but we are capping the velocity at 5..like terminal velocity basically. Like Gravity!
-
+        ground_sensor = pygame.Rect(entity_rect.left,entity_rect.bottom,entity_rect.width,1)
+        on_ground = any(ground_sensor.colliderect(rect)
+                        for rect in tilemap.physics_rects_near(self.pos))
+        if on_ground:
+            self.collisions['down'] = True
         if self.collisions['down'] or self.collisions['up']:
-            self.velocity[1] = 0 #If it falls off the tiles, make it go slowly accelrate!
+            self.velocity[1] = 0
+        else:
+            self.velocity[1] = min(5,self.velocity[1] + 0.1)
+        # self.velocity[1] = min(5,self.velocity[1]+0.1) #Basically does self.velocity[1]+=0.1 but we are capping the velocity at 5..like terminal velocity basically. Like Gravity!
+
+        # if self.collisions['down'] or self.collisions['up']:
+        #     self.velocity[1] = 0 #If it falls off the tiles, make it go slowly accelrate!
 
         self.animation.update()
        
@@ -214,13 +223,12 @@ class Enemy(PhysicsEntity):
             self.set_action('idle')
 
         super().update(tilemap,movement=movement)
-        # if self.walking:
-        #     if tilemap.tile_check((self.rect().centerx + (-7 if self.flip else 7),self.pos[1]+23)):
-        #         movement = (movement[0]-0.5 if self.flip else 0.5,movement[1])
-        #     else:
-        #         self.flip = not self.flip
-        #     self.walking = max(0,self.walking - 1)
-        # elif random.random()<0.01:
-        #     self.walking = random.randint(30,120)
-        # super().update(tilemap,movement=movement)
 
+
+    def render(self,surf,offset = (0,0)):
+        super().render(surf,offset=offset)
+
+        if self.flip:
+            surf.blit(pygame.transform.flip(self.game.assets['gun'],True,False),(self.rect().centerx-3 - self.game.assets['gun'].get_width()-offset[0],self.rect().centery-offset[1]))
+        else:
+            surf.blit(self.game.assets['gun'],(self.rect().centerx+3-offset[0],self.rect().centery - offset[1]))
