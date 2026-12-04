@@ -161,9 +161,7 @@ class Game:
             
             if self.transition<0:
                 self.transition+=1
-            # if self.transition>30:
-            #     self.level = min(self.level+1,len(os.listdir('data/maps'))-1)
-            #     self.load_level(self.level)
+                
             if self.transition>30:
                 if self.level >= self.total_levels -1 :
                     self.menu_message = 'You cleared every level! GOOD JOB MAN!! HAVE FUN NOW!'
