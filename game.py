@@ -50,8 +50,11 @@ class Game:
         self.player = Player(self,(50,50),(8,15))
 
         self.tilemap = Tilemap(self,tile_size=16)
-        self.tilemap.load('map.json')
+        self.load_level(2)
 
+
+    def load_level(self,map_id):
+        self.tilemap.load('data/maps/'+str(map_id)+'.json')
         self.leaf_spawners = []
         for tree in self.tilemap.extract([('large_decor',2)],keep=True):
             self.leaf_spawners.append(pygame.Rect(4+tree['position'][0],4+tree['position'][1],23,13))
