@@ -213,6 +213,13 @@ class Enemy(PhysicsEntity):
                 #No ground ahead,turn around
                 self.flip = not self.flip
             self.walking = max(0,self.walking-1)
+            if not self.walking:
+                dist = (self.game.player.pos[0]-self.pos[0],self.game.player.pos[1]-self.pos[1])
+                if (abs(dist[1]) < 16 ):
+                    if (self.flip and dist[0] <0):
+                        self.game.projectiles.append([[self.rect().centerx-7,self.rect().centery],-1.5,0])
+                    if (not self.flip and dist[0]>0):
+                        self.game.projectiles.append([[self.rect().centerx+7,self.rect().centery],1.5,0])
         elif random.random()<0.01:
             self.walking = random.randint(30,120)
 

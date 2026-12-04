@@ -40,6 +40,7 @@ class Game:
             'enemy/idle': Animation(load_images('entities/enemy/idle'),img_dur=6),
             'enemy/run': Animation(load_images('entities/enemy/run'),img_dur=4),
             'gun': load_image('gun.png'),
+            'projectile':load_image('projectile.png'),
 
 
 
@@ -67,6 +68,8 @@ class Game:
 
         self.particles = []
         self.tree_triggered_this_dash = False
+
+        self.projectiles = []
 
         self.camera = [0,0]
 
@@ -121,6 +124,22 @@ class Game:
                 enemy.render(self.display,offset = render_scroll)
 
             self.player.render(self.display,offset = render_scroll)
+
+            #[[x,y],dirn,timer]
+            for projectile in self.projectiles.copy():
+                projectile[0][0] += projectile[1]
+                projectile[2] += 1
+                img = self.assets['projectile']
+                self.display.blit(img,(projectile[0][0]-img.get_width()/2-render_scroll[0],projectile[0][1] - img.get_height()/2 - render_scroll[1]))
+                if self.tilemap.tile_check(projectile[0]): #Projectile hits a tile
+                    self.projectiles.remove(projectile)
+                elif projectile[2] > 360: #Projectile timer capping!
+                    self.projectiles.remove(projectile)
+                elif abs(self.player.dashing)<50: #When you dash, you ARE INVINCIBLE!
+                    if self.player.rect().collidepoint(projectile[0]):
+                        self.projectiles.remove(projectile)
+
+
 
 
             for particle in self.particles.copy():
