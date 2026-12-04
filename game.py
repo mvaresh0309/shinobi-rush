@@ -9,6 +9,11 @@ from scripts.particle import Particle
 import math
 from scripts.spark import Spark
 import os
+from scripts.menu import MainMenu
+from scripts.save import load_best_level,save_best_level
+
+if getattr(sys,'frozen',False):
+    os.chdir(sys._MEIPASS)
 
 
 
@@ -70,12 +75,24 @@ class Game:
 
         self.tilemap = Tilemap(self,tile_size=16)
 
+
+        self.total_levels = len(os.listdir('data/maps'))
+        self.best_level = min(load_best_level(),self.total_levels)
+        self.menu = MainMenu(self)
+        self.menu_message = ''
+
         self.level = 0
         self.load_level(self.level)
 
         self.screenshake = 0
 
 
+    def start_new_game(self):
+        self.level = 0
+        self.movement = [False,False]
+        self.player.velocity = [0,0]
+        self.player.dashing = 0
+        self.load_level(self.level)
 
     def load_level(self,map_id):
         self.tilemap.load('data/maps/'+str(map_id)+'.json')
@@ -113,6 +130,18 @@ class Game:
         pygame.mixer.music.set_volume(0.5)
         pygame.mixer.music.play(-1)
 
+        while True:
+            choice = self.menu.run(self.menu_message)
+            self.menu_message = ''
+            if choice == 'exit':
+                break
+            self.start_new_game()
+            self.play()
+        pygame.quit()
+        sys.exit()
+
+
+    def play(self): 
         self.sfx['ambience'].play(-1)
         while True:
             self.display.fill((0,0,0,0))
@@ -243,6 +272,9 @@ class Game:
                     pygame.quit() #Must remove this when you include multiple levels onto the game.
                     sys.exit() #Must remove this when you include multiple levels onto the game. 
                 if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        self.sfx['ambience'].stop()
+                        return
                     if event.key == pygame.K_LEFT or event.key == pygame.K_a: #Here, One event means press or release. HOLDING THE KEY doesnt count across multiple frames.
                         self.movement[0] = True
                     if event.key == pygame.K_RIGHT or event.key == pygame.K_d:
@@ -274,4 +306,5 @@ class Game:
 
 
 
-Game().run()
+if __name__ == '__main__':
+    Game().run()
