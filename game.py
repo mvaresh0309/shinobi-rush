@@ -20,7 +20,10 @@ class Game:
         pygame.init()
         pygame.display.set_caption('Shinobi Rush')
         self.window = pygame.display.set_mode((640,480))
-        self.display = pygame.Surface((320,240))
+        self.display = pygame.Surface((320,240),pygame.SRCALPHA)
+
+        self.display2 = pygame.Surface((320,240))
+
         self.clock = pygame.time.Clock()
 
         self.movement = [False,False] #One particular direction +ve axis or -ve axis ! This is NOT X,Y!!! It is either X+,X- or Y+,Y-
@@ -94,7 +97,8 @@ class Game:
 
     def run(self):
         while True:
-            self.display.blit(self.assets['background'],(0,0))
+            self.display.fill((0,0,0,0))
+            self.display2.blit(self.assets['background'],(0,0))
 
             self.screenshake = max(0,self.screenshake-1)
 
@@ -149,7 +153,7 @@ class Game:
                     
             
             self.clouds.update()
-            self.clouds.render(self.display,offset = render_scroll)
+            self.clouds.render(self.display2,offset = render_scroll)
 
 
 
@@ -199,6 +203,12 @@ class Game:
 
 
 
+            display_mask = pygame.mask.from_surface(self.display)
+            display_sill = display_mask.to_surface(setcolor=(0,0,0,180),unsetcolor=(0,0,0,0))
+
+            for offset in [(-1,0),(1,0),(0,-1),(0,1)]:
+                self.display2.blit(display_sill,offset)
+
 
             for particle in self.particles.copy():
                 kill = particle.update()
@@ -236,9 +246,9 @@ class Game:
                 transition_surf.set_colorkey((255,255,255))
                 self.display.blit(transition_surf,(0,0))
 
-            
+            self.display2.blit(self.display,(0,0))
             screenshake_off = (random.random()*self.screenshake - self.screenshake/2,random.random()*self.screenshake-self.screenshake/2)
-            self.window.blit(pygame.transform.scale(self.display,self.window.get_size()),screenshake_off)
+            self.window.blit(pygame.transform.scale(self.display2,self.window.get_size()),screenshake_off)
             pygame.display.update()
             self.clock.tick(60) #60FPS Game
 
