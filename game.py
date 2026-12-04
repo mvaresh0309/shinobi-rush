@@ -87,12 +87,19 @@ class Game:
         self.screenshake = 0
 
 
+    def record_progress(self):
+        reached = self.level + 1
+        if reached> self.best_level:
+            self.best_level = reached
+            save_best_level(self.best_level)
+
     def start_new_game(self):
         self.level = 0
         self.movement = [False,False]
         self.player.velocity = [0,0]
         self.player.dashing = 0
         self.load_level(self.level)
+        self.record_progress()
 
     def load_level(self,map_id):
         self.tilemap.load('data/maps/'+str(map_id)+'.json')
@@ -154,9 +161,17 @@ class Game:
             
             if self.transition<0:
                 self.transition+=1
+            # if self.transition>30:
+            #     self.level = min(self.level+1,len(os.listdir('data/maps'))-1)
+            #     self.load_level(self.level)
             if self.transition>30:
-                self.level = min(self.level+1,len(os.listdir('data/maps'))-1)
+                if self.level >= self.total_levels -1 :
+                    self.menu_message = 'You cleared every level! GOOD JOB MAN!! HAVE FUN NOW!'
+                    self.sfx['ambience'].stop()
+                    return
+                self.level +=1
                 self.load_level(self.level)
+                self.record_progress()
 
             if self.dead:
                 self.dead += 1
