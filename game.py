@@ -51,7 +51,7 @@ class Game:
         self.player = Player(self,(50,50),(8,15))
 
         self.tilemap = Tilemap(self,tile_size=16)
-        self.load_level(2)
+        self.load_level(0)
 
 
     def load_level(self,map_id):
@@ -127,8 +127,10 @@ class Game:
             self.tilemap.render(self.display,offset = render_scroll)
 
             for enemy in self.enemies.copy():
-                enemy.update(self.tilemap,(0,0))
+                kill = enemy.update(self.tilemap,(0,0))
                 enemy.render(self.display,offset = render_scroll)
+                if kill:
+                    self.enemies.remove(enemy)
 
             self.player.render(self.display,offset = render_scroll)
 
