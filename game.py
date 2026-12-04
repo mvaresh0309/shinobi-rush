@@ -66,6 +66,7 @@ class Game:
         for spawner in self.tilemap.extract([('spawners',0),('spawners',1)]):
             if spawner['variant']== 0:
                 self.player.pos = spawner['position']
+                self.player.air_time = 0
             else:
                 self.enemies.append(Enemy(self,spawner['position'],(8,15)))
                 
