@@ -80,12 +80,17 @@ class Game:
 
         self.camera = [0,0]
 
+        self.dead = 0
+
     def run(self):
         while True:
             self.display.blit(self.assets['background'],(0,0))
 
+            if self.dead:
+                self.dead += 1
+                if self.dead >40:
+                    self.load_level(0) #RESTART BABY!
 
-            self.player.update(self.tilemap,(self.movement[1]-self.movement[0],0))
 
             player_center = self.player.rect().center
             self.camera[0] = player_center[0] - self.display.get_width()//2
@@ -118,7 +123,7 @@ class Game:
                         leaf.leaf_dirn = random.choice((-1,0,1))
                         self.particles.append(leaf)
                     
-
+            
             self.clouds.update()
             self.clouds.render(self.display,offset = render_scroll)
 
@@ -132,7 +137,9 @@ class Game:
                 if kill:
                     self.enemies.remove(enemy)
 
-            self.player.render(self.display,offset = render_scroll)
+            if not self.dead:
+                self.player.update(self.tilemap,(self.movement[1]-self.movement[0],0))
+                self.player.render(self.display,offset = render_scroll)
 
             #[[x,y],dirn,timer]
             for projectile in self.projectiles.copy():
@@ -142,7 +149,6 @@ class Game:
                 self.display.blit(img,(projectile[0][0]-img.get_width()/2-render_scroll[0],projectile[0][1] - img.get_height()/2 - render_scroll[1]))
                 if self.tilemap.tile_check(projectile[0]): #Projectile hits a tile
                     self.projectiles.remove(projectile)
-
                     for i in range(4):
                         self.sparks.append(Spark(projectile[0],random.random()-0.5+(math.pi if projectile[1]>0 else 0),2+random.random())) #2 is the speed and we are adding some variance
 
@@ -151,6 +157,7 @@ class Game:
                 elif abs(self.player.dashing)<50: #When you dash, you ARE INVINCIBLE!
                     if self.player.rect().collidepoint(projectile[0]):
                         self.projectiles.remove(projectile)
+                        self.dead+=1
                         for i in range(30):
                             angle = random.random()*math.pi*2
                             speed = random.random()*5
