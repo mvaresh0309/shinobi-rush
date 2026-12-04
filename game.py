@@ -8,6 +8,8 @@ import random
 from scripts.particle import Particle
 import math
 from scripts.spark import Spark
+import os
+
 
 
 # Both WASD and Arrows Work in this Game. My suggestion is, once you start playing, PLEASE stick to any one and then move ahead! If you jumble between the layouts in between, it might not work.
@@ -102,11 +104,14 @@ class Game:
             if self.transition<0:
                 self.transition+=1
             if self.transition>30:
-                self.level +=1
+                self.level = min(self.level+1,len(os.listdir('data/maps'))-1)
                 self.load_level(self.level)
 
             if self.dead:
                 self.dead += 1
+                if self.dead >= 10:
+                    self.transition = min(30,self.transition+1)
+
                 if self.dead >40:
                     self.load_level(self.level) #RESTART BABY!
 
