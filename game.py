@@ -1,5 +1,4 @@
 import pygame
-import sys
 from scripts.entities import PhysicsEntity,Player,Enemy
 from scripts.utility import load_image,load_images,Animation
 from scripts.tiles import Tilemap
@@ -8,12 +7,13 @@ import random
 from scripts.particle import Particle
 import math
 from scripts.spark import Spark
-import os
 from scripts.menu import MainMenu
 from scripts.save import load_best_level,save_best_level
+import asyncio
+import sys
+IS_WEB = sys.platform == "emscripten"
+AUDIO_EXT = "ogg" if IS_WEB else "wav"
 
-if getattr(sys,'frozen',False):
-    os.chdir(sys._MEIPASS)
 
 
 
@@ -56,12 +56,11 @@ class Game:
         }
 
         self.sfx = {
-            'jump':pygame.mixer.Sound('data/sfx/jump.wav'),
-            'dash':pygame.mixer.Sound('data/sfx/dash.wav'),
-            'hit':pygame.mixer.Sound('data/sfx/hit.wav'),
-            'shoot':pygame.mixer.Sound('data/sfx/shoot.wav'),
-            'ambience':pygame.mixer.Sound('data/sfx/ambience.wav'),
-
+            'jump': pygame.mixer.Sound(f'data/sfx/jump.{AUDIO_EXT}'),
+            'dash': pygame.mixer.Sound(f'data/sfx/dash.{AUDIO_EXT}'),
+            'hit': pygame.mixer.Sound(f'data/sfx/hit.{AUDIO_EXT}'),
+            'shoot': pygame.mixer.Sound(f'data/sfx/shoot.{AUDIO_EXT}'),
+            'ambience': pygame.mixer.Sound(f'data/sfx/ambience.{AUDIO_EXT}'),
         }
         self.sfx['ambience'].set_volume(0.2)
         self.sfx['shoot'].set_volume(0.2)
@@ -134,23 +133,62 @@ class Game:
 
         self.void_y = max(t['position'][1] for t in self.tilemap.tilemap.values()) * 16 + 600
 
-    def run(self):
-        pygame.mixer.music.load('data/music.wav')
+    async def show_exit_screen(self):
+        pygame.mixer.music.stop()
+        self.sfx['ambience'].stop()
+
+        self.window.fill((20, 20, 30))
+
+        title_font = pygame.font.Font(None, 58)
+        message_font = pygame.font.Font(None, 30)
+
+        title = title_font.render(
+            'THANKS FOR PLAYING!',
+            True,
+            (255, 215, 0)
+        )
+
+        message = message_font.render(
+            'You can safely close this tab.',
+            True,
+            (255, 255, 255)
+        )
+
+        self.window.blit(
+            title,
+            title.get_rect(center=(320, 205))
+        )
+
+        self.window.blit(
+            message,
+            message.get_rect(center=(320, 270))
+        )
+
+        pygame.display.flip()
+
+        # Give the browser time to display the final frame.
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+
+    async def run(self):
+        pygame.mixer.music.load(f'data/music.{AUDIO_EXT}')
         pygame.mixer.music.set_volume(0.5)
         pygame.mixer.music.play(-1)
 
         while True:
-            choice = self.menu.run(self.menu_message)
+            choice = await self.menu.run(self.menu_message)
             self.menu_message = ''
             if choice == 'exit':
-                break
+                await self.show_exit_screen()
+                return
             self.start_new_game()
-            self.play()
-        pygame.quit()
-        sys.exit()
+            result = await self.play()
+            if result == 'exit':
+                await self.show_exit_screen()
+                return
 
 
-    def play(self): 
+    async def play(self): 
         self.sfx['ambience'].play(-1)
         while True:
             self.display.fill((0,0,0,0))
@@ -284,8 +322,8 @@ class Game:
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
-                    pygame.quit() #Must remove this when you include multiple levels onto the game.
-                    sys.exit() #Must remove this when you include multiple levels onto the game. 
+                    self.sfx['ambience'].stop()
+                    return 'exit'
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         self.sfx['ambience'].stop()
@@ -318,8 +356,5 @@ class Game:
             self.window.blit(pygame.transform.scale(self.display2,self.window.get_size()),screenshake_off)
             pygame.display.update()
             self.clock.tick(60) #60FPS Game
+            await asyncio.sleep(0)
 
-
-
-if __name__ == '__main__':
-    Game().run()

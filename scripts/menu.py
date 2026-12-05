@@ -1,4 +1,5 @@
 import pygame
+import asyncio
 
 
 
@@ -21,7 +22,7 @@ class MainMenu:
         surf.blit(img,rect)
         return rect
 
-    def run(self,message = ''):
+    async def run(self,message = ''):
         #Shows the menu, returns play or exit
         g = self.game
         self.selected = 0
@@ -58,6 +59,7 @@ class MainMenu:
             g.window.blit(screen,(0,0))
             pygame.display.update()
             g.clock.tick(60)
+            await asyncio.sleep(0)
 
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
