@@ -75,18 +75,20 @@ BTW, The MAIN MENU also displays the highest level **that you have reached THUS 
 
 ## Screenshots
 
-![Main Menu](screenshots\main-menu.png)
+### Main Menu
+![Shinobi Rush Main Menu](screenshots/main-menu.png)
 
+### Gameplay
+![Basic Level 1](screenshots/basic1.png)
 
-![Basic Level 1](screenshots\basic1.png)
+### Enemy Encounter
+![Enemy Takedown](screenshots/Kill3.jpeg)
 
-![Cool Kill](screenshots\Kill3.jpeg)
+### Jumping
+![Jump](screenshots/Jump1.jpeg)
 
-![Jump](screenshots\Jump1.jpeg)
-
-![Smth Cool](screenshots\rands.jpeg)
-
-
+### Gameplay Effects
+![Gameplay Effects](screenshots/rands.jpeg)
 
 
 
