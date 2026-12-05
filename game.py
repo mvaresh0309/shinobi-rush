@@ -76,7 +76,7 @@ class Game:
         self.tilemap = Tilemap(self,tile_size=16)
 
 
-        self.total_levels = len(os.listdir('data/maps'))
+        self.total_levels = 4
         self.best_level = min(load_best_level(),self.total_levels)
         self.menu = MainMenu(self)
         self.menu_message = ''
@@ -131,6 +131,8 @@ class Game:
         self.dead = 0
 
         self.transition = -30
+
+        self.void_y = max(t['position'][1] for t in self.tilemap.tilemap.values()) * 16 + 600
 
     def run(self):
         pygame.mixer.music.load('data/music.wav')

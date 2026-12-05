@@ -202,6 +202,8 @@ class Enemy(PhysicsEntity):
         self.walking = 0
 
     def update(self,tilemap,movement = (0,0)):
+        if self.pos[1] > self.game.void_y:
+            return True   # fell out of the world, count it as dead
         movement = (0,0)
         if self.collisions['right']:
             self.flip = True
